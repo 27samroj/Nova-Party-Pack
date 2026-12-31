@@ -1,0 +1,99 @@
+/* Shared helpers for every in-game screen (player + host).
+   Global classes from styles.css / lobby.css are also available: .btn .btn-primary .btn-ghost
+   .btn-lg .btn-sm .chip-btn .glass .micro .grad-text .eyebrow .avatar-dot .waiting-dots
+   .waiting-box .hint .you-tag .bot-tag .count-pill .how-list */
+
+.g-root {
+  position: absolute; inset: 0; overflow: hidden; color: var(--ink);
+  font-family: var(--font-body); --accent: var(--grape);
+}
+.g-scroll { position: absolute; inset: 0; overflow-y: auto; padding: clamp(12px, 2vw, 24px); -webkit-overflow-scrolling: touch; }
+.g-col { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.g-row { display: flex; align-items: center; gap: 10px; }
+.g-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.g-grow { flex: 1; min-width: 0; }
+.g-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+
+.g-eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.g-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.4rem, 2.8vw, 2.1rem); line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); }
+.g-sub { margin: 0; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+
+.g-panel {
+  border-radius: 20px; padding: 16px;
+  border: 3px solid var(--ink); background: var(--paper); box-shadow: 0 4px 0 var(--ink);
+}
+.g-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  border: 2px solid var(--ink); background: #FFF8E8;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--ink);
+}
+.g-chip.is-accent { background: color-mix(in srgb, var(--accent) 26%, #fff); }
+
+.g-input {
+  width: 100%; padding: 13px 15px; border-radius: 14px; outline: none;
+  background: var(--paper); border: 3px solid var(--ink); color: var(--ink);
+  font-weight: 700; font-size: 1rem; transition: box-shadow 0.15s ease;
+}
+.g-input::placeholder { color: var(--ink-dim); font-weight: 600; }
+.g-input:focus { box-shadow: 0 0 0 4px var(--sun); }
+
+.g-avatar {
+  --c: var(--pink); flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; overflow: hidden;
+  border-radius: 13px; font-size: 21px; line-height: 1; background: color-mix(in srgb, var(--c) 34%, #fff);
+  border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+}
+
+.g-timer { height: 12px; border-radius: 999px; overflow: hidden; background: rgba(43, 27, 90, 0.1); border: 2px solid var(--ink); }
+.g-timer > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); border-right: 2px solid var(--ink); transition: width 0.12s linear; }
+.g-timer.is-low > i { background: var(--red); animation: g-bar-pulse 0.5s ease-in-out infinite alternate; }
+
+.g-overlay {
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center; background: rgba(255, 243, 220, 0.9);
+}
+
+.g-score-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.g-score-row { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; background: #FFF8E8; border: 2px solid transparent; }
+.g-score-row.is-me { background: color-mix(in srgb, var(--accent) 18%, #fff); border-color: var(--ink); }
+.g-score-row .g-avatar { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; box-shadow: none; border-width: 2px; }
+.g-score-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-score-val { font-family: var(--font-display); font-weight: 700; font-size: 0.84rem; color: var(--ink); white-space: nowrap; }
+
+.g-badge-float { animation: g-float 2.6s ease-in-out infinite; }
+.g-pop { animation: g-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.g-shake { animation: g-shake 0.4s ease-in-out; }
+.g-wiggle { animation: g-wiggle 1.6s ease-in-out infinite; }
+.g-bounce-in { animation: g-bounce-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.g-pulse { animation: g-pulse 1.2s ease-in-out infinite; }
+.g-bump { animation: g-bump 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.g-spin { animation: g-spin 6s linear infinite; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- On-screen joystick (phone controllers) ---------- */
+.joystick { display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; -webkit-user-select: none; }
+.joystick-pad {
+  --jc: var(--grape); position: relative; width: min(48vw, 200px); aspect-ratio: 1; border-radius: 50%;
+  background: color-mix(in srgb, var(--jc) 22%, #fff); border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink), inset 0 0 0 10px rgba(255, 255, 255, 0.55);
+  touch-action: none; cursor: grab;
+}
+.joystick-pad:active { cursor: grabbing; }
+.joystick-ring { position: absolute; inset: 26%; border-radius: 50%; border: 3px dashed rgba(43, 27, 90, 0.28); pointer-events: none; }
+.joystick-knob {
+  position: absolute; left: calc(50% - 34px); top: calc(50% - 34px); width: 68px; height: 68px; border-radius: 50%;
+  background: var(--jc); border: 4px solid var(--ink); box-shadow: 0 4px 0 rgba(43, 27, 90, 0.35); pointer-events: none;
+}
+.joystick-label { font-family: var(--font-display); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.joystick.is-disabled { opacity: 0.45; pointer-events: none; }
+
+/* ---------- Shared keyframes ---------- */
+@keyframes g-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes g-pop { 0% { opacity: 0; transform: scale(0.86); } 70% { transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes g-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-1deg); } 40% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes g-wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes g-bounce-in { 0% { opacity: 0; transform: translateY(18px) scale(0.9); } 60% { opacity: 1; transform: translateY(-6px) scale(1.03); } 100% { transform: translateY(0) scale(1); } }
+@keyframes g-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes g-bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes g-bar-pulse { from { opacity: 1; } to { opacity: 0.55; } }
+@keyframes g-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

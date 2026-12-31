@@ -1,0 +1,12 @@
+# Render Blueprint for NOVA PARTY.
+# Push this repo to GitHub, then in Render: New → Blueprint → pick the repo.
+# Render reads this file and sets up the Node web service with no manual settings.
+services:
+  - type: web
+    name: nova-party
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true

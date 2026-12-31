@@ -1,0 +1,36 @@
+{
+  "name": "nova-party",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NOVA PARTY — a futuristic multiplayer party game arcade for the browser.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/orbitron": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "vite": "^6.0.7"
+  }
+}

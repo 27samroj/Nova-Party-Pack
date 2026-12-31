@@ -1,0 +1,335 @@
+/* Laser Tag — phone first-person HUD + big-screen live map */
+.arena-root {
+  --accent: #FF5C9A;
+  background: #FFE9C4;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.arena-mount {
+  position: absolute; inset: 0; overflow: hidden; cursor: crosshair; touch-action: none;
+  background: linear-gradient(#FFE9C4, #FFF8E8);
+}
+.arena-mount canvas { display: block; width: 100%; height: 100%; outline: none; }
+.arena-gl-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
+  text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 0.95rem;
+}
+
+.arena-vignette {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(239, 62, 91, 0.55) 100%);
+  box-shadow: inset 0 0 120px rgba(239, 62, 91, 0.45);
+}
+.arena-vignette.is-low { opacity: 1; animation: arena-pulse 1.1s ease-in-out infinite; }
+
+/* ---------- Player HUD ---------- */
+.arena-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+.arena-topleft { position: absolute; top: 14px; left: 14px; }
+.arena-hp-card {
+  min-width: 214px; padding: 10px 13px 9px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.arena-hp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+.arena-hp-name {
+  display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 140px;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.arena-hp-name i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+.arena-hp-kd { font-family: var(--font-display); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--ink-soft); white-space: nowrap; }
+.arena-hp-bar { height: 13px; border-radius: 999px; overflow: hidden; background: rgba(43, 27, 90, 0.12); border: 2px solid var(--ink); }
+.arena-hp-bar i { display: block; height: 100%; border-radius: 999px; transition: width 0.15s ease; background: linear-gradient(90deg, var(--teal), var(--lime)); }
+.arena-hp-bar i.is-low { background: linear-gradient(90deg, var(--red), var(--tangerine)); animation: arena-pulse 0.7s ease-in-out infinite; }
+.arena-hp-foot {
+  display: flex; justify-content: space-between; gap: 8px; margin-top: 6px;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase;
+}
+
+.arena-topright { position: absolute; top: 14px; right: 14px; max-width: 52%; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.arena-timer-card {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 7px 13px 8px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.arena-timer { font-family: var(--font-display); font-weight: 700; font-size: 1.65rem; line-height: 1; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.arena-timer.is-low { color: var(--red); animation: blink 0.8s infinite; }
+.arena-timer-sub { font-family: var(--font-display); font-weight: 600; font-size: 0.58rem; letter-spacing: 0.1em; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; }
+.arena-kf { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.arena-kf-item {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94); border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+  font-size: 0.76rem; font-weight: 700; white-space: nowrap; animation: arena-feed-in 0.25s ease-out both;
+}
+.arena-kf-item b { font-weight: 800; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.arena-kf-item span { font-size: 0.72rem; }
+
+.arena-crosshair {
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px;
+  transform: translate(-50%, -50%); transition: opacity 0.2s ease; will-change: transform;
+}
+.arena-crosshair::before {
+  content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 3px; transform: translateY(-50%);
+  background: linear-gradient(90deg, var(--ink) 0 34%, transparent 34% 66%, var(--ink) 66% 100%);
+  filter: drop-shadow(0 0 2px #fff);
+}
+.arena-crosshair::after {
+  content: ''; position: absolute; top: 0; left: 50%; height: 100%; width: 3px; transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--ink) 0 34%, transparent 34% 66%, var(--ink) 66% 100%);
+  filter: drop-shadow(0 0 2px #fff);
+}
+.arena-crosshair span {
+  position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--red); border: 1.5px solid var(--ink);
+}
+.arena-crosshair.is-dead { opacity: 0.25; }
+.arena-root:not(.is-locked):not(.is-touch) .arena-crosshair { opacity: 0; }
+
+.arena-bottomleft {
+  position: absolute; left: 14px; bottom: 14px; max-width: 58%;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; padding: 7px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 0.6rem; letter-spacing: 0.08em; color: var(--ink-soft);
+}
+.arena-bottomleft > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.arena-key {
+  display: inline-block; padding: 2px 6px; border-radius: 7px; background: #FFF8E8; border: 2px solid var(--ink);
+  color: var(--ink); font-family: var(--font-display); font-size: 0.58rem; letter-spacing: 0.06em;
+}
+
+.arena-board {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 214px; padding: 9px 11px;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.94); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.arena-board-title { display: block; margin-bottom: 5px; font-family: var(--font-display); font-weight: 600; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-soft); text-transform: uppercase; }
+.arena-board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.arena-board li { display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; border: 2px solid transparent; }
+.arena-board li.is-me { background: color-mix(in srgb, var(--accent) 20%, #fff); border-color: var(--ink); }
+.arena-board-rank { flex: none; width: 12px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 0.64rem; color: var(--ink-soft); }
+.arena-board-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.arena-board-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arena-board-name em {
+  font-style: normal; font-family: var(--font-display); font-weight: 600; font-size: 0.5rem; letter-spacing: 0.06em;
+  color: var(--ink); margin-left: 5px; padding: 1px 4px; background: var(--sun); border: 1.5px solid var(--ink); border-radius: 5px; vertical-align: middle;
+}
+.arena-board-kills { flex: none; font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; color: var(--ink); animation: arena-bump 0.3s ease both; }
+
+.arena-intro {
+  position: absolute; left: 50%; top: 19%; width: min(90%, 600px); text-align: center;
+  padding: 14px 22px 16px; background: rgba(255, 255, 255, 0.94); border: 3px solid var(--ink);
+  border-radius: 24px; box-shadow: 0 6px 0 var(--ink); animation: arena-intro 3.1s ease both;
+}
+.arena-intro-kicker { font-family: var(--font-display); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--accent); }
+.arena-intro h1 { margin: 4px 0 4px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 3.3rem); line-height: 1; letter-spacing: 0.01em; color: var(--ink); }
+.arena-intro p { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--ink-soft); }
+
+.arena-respawn {
+  position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 24px; border-radius: 20px; text-align: center;
+  background: #FFE9ED; border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); white-space: nowrap;
+  animation: g-pop 0.3s ease-out both;
+}
+.arena-respawn .micro { color: #C22440; }
+.arena-respawn b { font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.35rem); letter-spacing: 0.05em; color: #C22440; animation: g-bump 0.3s ease both; }
+
+/* ---------- Touch controls (phone) ---------- */
+.arena-controls { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.arena-joy { position: absolute; left: 12px; bottom: 12px; pointer-events: auto; }
+.arena-joy .joystick-pad { width: min(42vw, 176px); }
+.arena-joy .joystick-knob { left: calc(50% - 30px); top: calc(50% - 30px); width: 60px; height: 60px; }
+.arena-joy .joystick-label { color: var(--ink); background: rgba(255, 255, 255, 0.85); padding: 1px 8px; border-radius: 999px; }
+.arena-actions { position: absolute; right: 14px; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+.arena-fire {
+  width: clamp(86px, 24vw, 112px); aspect-ratio: 1; border-radius: 50%; padding: 0;
+  background: radial-gradient(circle at 35% 28%, #FF8FB8, var(--red) 70%); color: #fff;
+  border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 3.4vw, 1.25rem); letter-spacing: 0.06em;
+  touch-action: none; transition: transform 0.08s ease, box-shadow 0.08s ease; text-shadow: 0 2px 0 rgba(43, 27, 90, 0.3);
+}
+.arena-fire:active { transform: translateY(4px) scale(0.96); box-shadow: 0 2px 0 var(--ink); }
+.arena-jump {
+  padding: 10px 20px; border-radius: 999px; background: var(--sun); color: var(--ink);
+  border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.06em;
+  touch-action: none; transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.arena-jump:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.arena-look-hint {
+  position: absolute; left: 50%; top: 88px; transform: translateX(-50%); pointer-events: none;
+  padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); border: 2px solid var(--ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 0.62rem; color: var(--ink-soft); white-space: nowrap;
+}
+
+/* ---------- Desktop mouse-lock overlay ---------- */
+.arena-overlay {
+  position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: 20px; cursor: pointer;
+  background: rgba(255, 233, 196, 0.78);
+}
+.arena-lock-card {
+  width: min(94%, 460px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: clamp(20px, 3vw, 30px); text-align: center; cursor: default; background: var(--paper);
+  border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); animation: g-pop 0.3s ease-out both;
+}
+.arena-lock-emoji { font-size: 46px; line-height: 1; animation: g-wiggle 2s ease-in-out infinite; }
+.arena-lock-card h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+.arena-lock-card p { margin: 0; max-width: 370px; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.5; }
+.arena-lock-keys {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 2px 0 6px;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.64rem; letter-spacing: 0.06em; color: var(--ink-soft);
+}
+.arena-lock-keys span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.arena-lock-keys kbd {
+  display: inline-block; min-width: 22px; padding: 3px 6px; border-radius: 7px; text-align: center;
+  background: #FFF8E8; border: 2px solid var(--ink); color: var(--ink); font-family: inherit; font-size: 0.62rem;
+}
+.arena-lock-error { color: #C22440 !important; font-size: 0.82rem !important; font-weight: 700; }
+
+@keyframes arena-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes arena-feed-in { from { opacity: 0; transform: translateX(14px) scale(0.94); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes arena-bump { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes arena-intro {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.95); }
+  10% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .arena-board { display: none; }
+}
+@media (max-width: 760px) {
+  .arena-topleft { top: 8px; left: 8px; }
+  .arena-topright { top: 8px; right: 8px; gap: 5px; }
+  .arena-hp-card { min-width: 156px; padding: 8px 10px 7px; border-radius: 14px; }
+  .arena-hp-name { max-width: 92px; font-size: 0.76rem; }
+  .arena-timer-card { padding: 6px 10px 7px; border-radius: 14px; }
+  .arena-timer { font-size: 1.32rem; }
+  .arena-timer-sub { font-size: 0.52rem; }
+  .arena-kf-item { font-size: 0.68rem; padding: 3px 8px; }
+  .arena-kf-item b { max-width: 74px; }
+  .arena-kf-item:nth-child(n + 3) { display: none; }
+  .arena-look-hint { top: 128px; }
+  .arena-intro { top: 21%; padding: 12px 16px 13px; }
+  .arena-intro p { font-size: 0.78rem; }
+  .arena-bottomleft { display: none; }
+}
+@media (max-height: 560px) {
+  .arena-intro { top: 14%; }
+}
+
+/* ======================================================================
+   HOST BIG SCREEN — live arena map + scoreboard
+   ====================================================================== */
+.arena-host {
+  --accent: #FF5C9A;
+  display: flex; gap: clamp(12px, 1.8vw, 22px); padding: clamp(12px, 1.8vw, 22px);
+  background: #FFFBF2; overflow-y: auto; align-items: stretch;
+}
+.arena-host-mapwrap { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.arena-host-mapcard {
+  position: relative; height: 100%; aspect-ratio: 1 / 1; max-width: 100%;
+  border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink); overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #FFF8E8, #FFE9C4);
+  animation: g-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.arena-host-map { width: 100%; height: 100%; display: block; }
+.arena-host-mapmark { font-family: var(--font-display); font-weight: 600; font-size: 0.62px; letter-spacing: 0.1px; fill: rgba(43, 27, 90, 0.32); text-transform: uppercase; }
+.arena-host-emoji { font-size: 1.5px; pointer-events: none; }
+.arena-host-name {
+  font-family: var(--font-display); font-weight: 600; font-size: 0.92px; fill: #2B1B5A;
+  paint-order: stroke; stroke: #FFF8E8; stroke-width: 0.42px; stroke-linejoin: round; pointer-events: none;
+}
+.arena-host-count { font-family: var(--font-display); font-weight: 700; font-size: 0.84px; fill: #2B1B5A; }
+.arena-host-bob { animation: arena-host-bob 2s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -0.33s); }
+.arena-host-hurt { transform-box: fill-box; transform-origin: center; animation: arena-host-hurt 0.75s ease-in-out infinite alternate; }
+.arena-host-out { opacity: 0.78; animation: g-pop 0.3s ease both; }
+.arena-host-out .arena-host-name { opacity: 0.65; }
+
+.arena-host-mapbadge {
+  position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none;
+}
+.arena-host-live {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  background: var(--ink); color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.08em;
+}
+.arena-host-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); border: 1.5px solid #fff; animation: blink 1.4s infinite; }
+.arena-host-alive {
+  padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); border: 2px solid var(--ink);
+  font-family: var(--font-display); font-weight: 600; font-size: 0.7rem; color: var(--ink-soft);
+}
+
+.arena-host-side { flex: 0 0 clamp(250px, 27vw, 350px); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.arena-host-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.arena-host-head h1 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); line-height: 0.98; color: var(--ink); }
+.arena-host-goalpill {
+  padding: 5px 11px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 26%, #fff); border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink); font-family: var(--font-display); font-weight: 600; font-size: 0.74rem; white-space: nowrap;
+}
+.arena-host-timer {
+  padding: 10px 14px 12px; border-radius: 18px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.arena-host-timer-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.arena-host-timer-row b { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.arena-host-timer.is-low { background: #FFE9ED; }
+.arena-host-timer.is-low b { color: #C22440; animation: g-bump 0.6s ease-in-out infinite alternate; }
+.arena-host-timer.is-low .g-timer > i { background: var(--red); }
+
+.arena-host-panel {
+  padding: 12px 14px 14px; border-radius: 20px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.arena-host-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.arena-host-panel-tag {
+  padding: 2px 9px; border-radius: 999px; border: 2px solid var(--ink); background: #FFF8E8;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.arena-host-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.arena-host-row {
+  --c: #FF5C9A; display: flex; align-items: center; gap: 9px; padding: 6px 9px 6px 6px; border-radius: 14px;
+  background: #FFF8E8; border: 2px solid transparent; animation: arena-feed-in 0.3s ease-out both; animation-delay: calc(var(--i) * 45ms);
+}
+.arena-host-row:first-child { background: color-mix(in srgb, var(--c) 20%, #fff); border-color: var(--ink); }
+.arena-host-row.is-out { opacity: 0.58; }
+.arena-host-rank { flex: none; width: 22px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--ink-soft); }
+.arena-host-avatar {
+  --c: var(--pink); flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; line-height: 1;
+  background: color-mix(in srgb, var(--c) 38%, #fff); border: 2.5px solid var(--ink);
+}
+.arena-host-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.arena-host-name-text { display: flex; align-items: center; gap: 5px; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arena-host-name-text .bot-tag { font-size: 0.5rem; padding: 1px 5px; border-width: 1.5px; }
+.arena-host-outtag {
+  font-style: normal; font-family: var(--font-display); font-weight: 600; font-size: 0.52rem; letter-spacing: 0.05em;
+  padding: 1px 6px; border-radius: 999px; background: #FFE9ED; border: 1.5px solid var(--ink); color: #C22440;
+}
+.arena-host-bar { display: block; height: 7px; border-radius: 999px; overflow: hidden; background: rgba(43, 27, 90, 0.1); }
+.arena-host-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); border-right: 1.5px solid var(--ink); transition: width 0.25s ease; }
+.arena-host-kills {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; animation: arena-bump 0.32s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.arena-host-kills small { font-family: var(--font-display); font-weight: 600; font-size: 0.5rem; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; margin-top: 2px; }
+
+.arena-host-feedpanel { flex: 1 1 auto; }
+.arena-host-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.arena-host-feed-item {
+  --kc: var(--pink); --vc: var(--sky);
+  display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 12px; background: #FFF8E8;
+  border-left: 7px solid var(--kc); font-size: 0.86rem; font-weight: 700; animation: arena-host-feed-in 0.28s ease-out both;
+  overflow: hidden; white-space: nowrap;
+}
+.arena-host-feed-item b { overflow: hidden; text-overflow: ellipsis; }
+.arena-host-feed-item b:first-child { color: var(--ink); }
+.arena-host-feed-item b:last-child { color: var(--ink-soft); }
+.arena-host-feed-item span { flex: none; font-size: 0.82rem; }
+.arena-host-empty { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.86rem; font-weight: 600; }
+
+@keyframes arena-host-bob { from { transform: translateY(0); } to { transform: translateY(-0.24px); } }
+@keyframes arena-host-hurt { from { opacity: 0.25; transform: scale(0.92); } to { opacity: 1; transform: scale(1.18); } }
+@keyframes arena-host-feed-in { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 900px) {
+  .arena-host { flex-direction: column; overflow-y: auto; }
+  .arena-host-mapwrap { flex: none; }
+  .arena-host-mapcard { height: auto; width: 100%; aspect-ratio: 1 / 1; }
+  .arena-host-side { flex: none; overflow: visible; }
+  .arena-host-feedpanel { flex: none; }
+}
